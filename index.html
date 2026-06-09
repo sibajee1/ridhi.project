@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research OS v3</title>
+<style>
+:root{
+--bg:#0f172a;--card:#1e293b;--accent:#38bdf8;--text:#f8fafc;--accent2:#a78bfa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial;background:linear-gradient(135deg,#0f172a,#1e1b4b);color:var(--text)}
+header{padding:15px;background:rgba(0,0,0,.25);position:sticky;top:0}
+.container{display:flex;height:calc(100vh - 70px)}
+.sidebar{width:280px;overflow:auto;background:rgba(15,23,42,.8);padding:12px}
+.main{flex:1;overflow:auto;padding:16px}
+.card{background:var(--card);padding:12px;border-radius:14px;margin-bottom:12px}
+button{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+input,textarea,select{width:100%;padding:8px;border-radius:8px;border:none;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.progress{height:12px;background:#334155;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:linear-gradient(90deg,#38bdf8,#a78bfa)}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<header><h2>🚀 Research OS v3 - Spintronics Research Dashboard</h2></header>
+
+<div class="container">
+<div class="sidebar">
+<div class="card">
+<h3>🎯 Main Goals</h3>
+<textarea id="goals"></textarea>
+</div>
+
+<div class="card">
+<h3>📅 Research Calendar</h3>
+<input type="date" id="datePick" onchange="loadDay()">
+</div>
+
+<div class="card">
+<h3>➕ Custom Sections</h3>
+<input id="newSection" placeholder="Add section name">
+<button onclick="addSection()">Add</button>
+<div id="sectionList"></div>
+</div>
+
+<div class="card">
+<button onclick="saveAll()">💾 Save</button>
+</div>
+</div>
+
+<div class="main">
+
+<div class="grid">
+<div class="card">
+<div class="sectionTitle"><h3>📌 Today's Focus</h3></div>
+<textarea id="focus"></textarea>
+</div>
+
+<div class="card">
+<h3>📚 Self Study</h3>
+<textarea id="study"></textarea>
+</div>
+
+<div class="card">
+<h3>📄 Literature Notes</h3>
+<textarea id="papers"></textarea>
+</div>
+
+<div class="card">
+<h3>❓ Research Questions</h3>
+<textarea id="questions"></textarea>
+</div>
+
+<div class="card">
+<h3>💡 Idea Vault</h3>
+<textarea id="ideas"></textarea>
+</div>
+
+<div class="card">
+<h3>🧪 Simulations</h3>
+<textarea id="simulation"></textarea>
+</div>
+</div>
+
+<div class="card">
+<h3>🔬 Projects</h3>
+
+<label>Mn3Sn Project %</label>
+<input type="range" min="0" max="100" id="mn3sn" oninput="updateBar('b1',this.value)">
+<div class="progress"><div class="bar" id="b1"></div></div>
+
+<label>Gd Project %</label>
+<input type="range" min="0" max="100" id="gd" oninput="updateBar('b2',this.value)">
+<div class="progress"><div class="bar" id="b2"></div></div>
+
+<label>Pd Project %</label>
+<input type="range" min="0" max="100" id="pd" oninput="updateBar('b3',this.value)">
+<div class="progress"><div class="bar" id="b3"></div></div>
+
+<label>Ni/Bi2Se3 Project %</label>
+<input type="range" min="0" max="100" id="ni" oninput="updateBar('b4',this.value)">
+<div class="progress"><div class="bar" id="b4"></div></div>
+</div>
+
+<div class="card">
+<h3>🧠 Physics Understanding Tracker</h3>
+<textarea id="physics" placeholder="SOT 7/10, DMI 5/10, FMR 8/10"></textarea>
+</div>
+
+<div class="card">
+<h3>🏫 PhD Application Tracker</h3>
+<textarea id="phd"></textarea>
+</div>
+
+<div class="card">
+<h3>⭐ Weekly Review / Notes</h3>
+<textarea id="review"></textarea>
+</div>
+
+<div id="customArea"></div>
+
+</div>
+</div>
+
+<script>
+function updateBar(id,v){document.getElementById(id).style.width=v+'%'}
+
+function saveAll(){
+let d=datePick.value;
+if(!d)return alert("Select date");
+let obj={};
+document.querySelectorAll('textarea,input[type=range]').forEach(e=>obj[e.id]=e.value);
+localStorage.setItem("day_"+d,JSON.stringify(obj));
+localStorage.setItem("goals",goals.value);
+alert("Saved");
+}
+
+function loadDay(){
+let d=datePick.value;
+let obj=JSON.parse(localStorage.getItem("day_"+d)||"{}");
+for(let k in obj){
+let el=document.getElementById(k);
+if(el){el.value=obj[k]}
+}
+updateBar('b1',mn3sn.value||0);
+updateBar('b2',gd.value||0);
+updateBar('b3',pd.value||0);
+updateBar('b4',ni.value||0);
+}
+
+function addSection(){
+let n=newSection.value.trim();
+if(!n)return;
+let arr=JSON.parse(localStorage.getItem("customSections")||"[]");
+arr.push(n);
+localStorage.setItem("customSections",JSON.stringify(arr));
+renderSection(n);
+newSection.value="";
+}
+
+function renderSection(name){
+let div=document.createElement("div");
+div.className="card";
+div.innerHTML=`<div class="sectionTitle"><h3>${name}</h3>
+<button onclick="this.parentElement.parentElement.remove()">Remove</button></div>
+<textarea placeholder="Write here..."></textarea>`;
+customArea.appendChild(div);
+}
+
+window.onload=()=>{
+goals.value=localStorage.getItem("goals")||"";
+let today=new Date().toISOString().split("T")[0];
+datePick.value=today;
+(JSON.parse(localStorage.getItem("customSections")||"[]")).forEach(renderSection);
+loadDay();
+}
+</script>
+</body>
+</html>
